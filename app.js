@@ -77,7 +77,7 @@
   }
   const clubLine = p => p.clubs.map(c => c.club[1]).join(", ");
   const mainClub = p => p.clubs.reduce((a, b) => (b.games > a.games ? b : a)).club;
-  const bornText = p => (p.born ? new Date(p.born + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "");
+  const bornText = p => (p.born.length === 4 ? p.born : p.born ? new Date(p.born + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "");
 
   /** What the files say about the subject of a question, in words. */
   function evidence(q, p) {
@@ -86,7 +86,7 @@
       case "pos": return p.pos.toLowerCase();
       case "foot": return ["", "left-footed", "right-footed", "two-footed"][p.foot];
       case "height": return `${p.height} cm`;
-      case "born": return `born ${bornText(p)}`;
+      case "born": return `born ${p.born.length === 4 ? "in " : ""}${bornText(p)}`;
       case "span": return `in the top five leagues ${span(p.from, p.to)}`;
       case "nat": return p.nation;
       case "cob": return p.birthplace && `born in ${p.birthplace}, plays for ${p.nation}`;
@@ -105,7 +105,8 @@
   const DARK = "#0e1640";
   const light = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return (r * 299 + g * 587 + b * 114) / 1000 > 150; };
   const POS = { "Goalkeeper": "GK", "Centre-Back": "CB", "Left-Back": "LB", "Right-Back": "RB", "Defensive Midfield": "DM", "Central Midfield": "CM", "Attacking Midfield": "AM",
-    "Left Midfield": "LM", "Right Midfield": "RM", "Left Winger": "LW", "Right Winger": "RW", "Centre-Forward": "ST", "Second Striker": "SS" };
+    "Left Midfield": "LM", "Right Midfield": "RM", "Left Winger": "LW", "Right Winger": "RW", "Centre-Forward": "ST", "Second Striker": "SS",
+    "Defender": "DF", "Midfielder": "MF", "Forward": "FW" };
   const PARTICLES = new Set(["de", "da", "do", "dos", "di", "del", "della", "der", "den", "van", "von", "ter", "ten", "el", "al", "la", "le", "ben"]);
   /** What goes on the back of the shirt: Frenkie de Jong wears DE JONG. */
   function surname(name) {
@@ -240,7 +241,7 @@
     }
     show("home", "idle",
       wordmark(),
-      el("p", { class: "lead" }, "Think of any player from Europe’s big five leagues from 2012–\u206013 to 2025–\u206026. I’ll work out who it is."),
+      el("p", { class: "lead" }, "Think of any player from Europe’s big five leagues from 2012–\u206013 to now. I’ll work out who it is."),
       el("p", { class: "copy" }, ["I get 20 questions and one last shot. If I still can’t name him, you’ve scored a ", el("b", {}, "golazo"), `. I know all ${files ? count(files.N) : "10,000-odd"} men who played a league game there in that time, so go obscure.`]),
       el("div", { class: "row" }, button("main big", files ? "I’ve got one" : "Opening my files…", start, { disabled: !files }), resume ? button("soft", "Back to your game", () => resume()) : button("soft", "How to play", () => $("how").showModal())),
       ideas);
@@ -425,7 +426,7 @@
     resume = null;
     show("missing", "lost",
       heading("Then he’s offside"),
-      el("p", { class: "lead" }, "My files cover men who played a league game in the big five between 2012–13 and 2025–26. Anyone who arrived this season is too new for me."),
+      el("p", { class: "lead" }, `My files cover men who played a league game in the big five from 2012–13 up to ${files.meta.asof}. Anyone who arrived after that is too new for me.`),
       el("p", { class: "copy" }, "Cup games, a place on the bench, or a career that ended before then won’t get him in. This game doesn’t count for either of us."),
       el("div", { class: "row" }, button("main", "Play again", start)));
     focusHeading();
@@ -477,7 +478,7 @@
   scoreboard();
   home();
   Genie.load(window.HOPP_DATA).then(f => {
-    f.names = f.meta.players.map(p => " " + plain(p[0]));
+    f.names = f.meta.players.map(p => " " + plain(p[0] + " " + (p[14] || "")));
     f.byId = new Map(f.meta.players.map((p, i) => [p[12], i]));
     files = f;
     if (view === "home") home();
