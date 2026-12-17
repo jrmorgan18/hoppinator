@@ -3,25 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Hoppinator: the big five mind reader</title>
+<title>The Hoppinator — Dual Eights</title>
 <meta name="description" content="Think of any player from Europe’s big five leagues, from 2012–13 to this season. The Hoppinator works out who it is.">
 <meta name="theme-color" content="#101b66">
+<meta property="og:site_name" content="Dual Eights">
 <meta property="og:type" content="website">
-<meta property="og:title" content="The Hoppinator">
+<meta property="og:title" content="The Hoppinator: a Dual Eights game">
 <meta property="og:description" content="Think of any player from Europe’s big five leagues. Survive 20 questions and you’ve scored a golazo.">
-<meta property="og:url" content="https://jrmorgan18.github.io/hoppinator/">
-<link rel="canonical" href="https://jrmorgan18.github.io/hoppinator/">
-<meta property="og:image" content="https://jrmorgan18.github.io/hoppinator/share.png">
-<meta property="og:image:alt" content="A cartoon footballer rising out of a gold trophy, next to the words The Hoppinator">
+<meta property="og:url" content="https://dualeights.com/hoppinator/">
+<link rel="canonical" href="https://dualeights.com/hoppinator/">
+<meta property="og:image" content="https://dualeights.com/hoppinator/share.png">
+<meta property="og:image:alt" content="A cartoon footballer rising out of a gold trophy, next to the words The Hoppinator, a Dual Eights game">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232340c7'/%3E%3Cpath d='M9 7h14v6a7 7 0 0 1-14 0zM14 19h4v4h3v3H11v-3h3z' fill='%23ffc83d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+  <symbol id="de" viewBox="0 0 40 40">
+    <path d="M20 1.200L38.800 20 20 38.800 1.200 20z" fill="#0b0b0c" stroke="#77777d" stroke-width="1"/>
+    <path d="M19 3.200h2l1 1V28.300H10l-1-1.100V12.600z" fill="#f75f00"/><path d="M18.200 11.800h11.900l1.200 1.200v14.200L20 38l-1.800-1.800z" fill="#562eb5"/>
+    <path d="M12.700 11.500h3.200c1.400 0 1.900.7 1.900 2v4.400c0 1.300-.5 2-1.900 2h-3.200zm2 1.500v5.400h.6c.4 0 .6-.2.600-.6v-4.200c0-.4-.2-.6-.6-.6zM22.700 20.700h3.900v1.700h-1.900v2.100h1.700v1.600h-1.700v1.300h1.900v1.700h-3.900z" fill="#fff" fill-rule="evenodd"/>
+  </symbol>
   <symbol id="ball" viewBox="0 0 40 40">
     <circle cx="20" cy="20" r="18" style="fill:var(--ball,#fff)" stroke="#0e1640" stroke-width="2.5"/>
     <path d="M20 12.5l7.2 5.2-2.8 8.4h-8.8l-2.8-8.4z" fill="#0e1640"/>
@@ -56,7 +62,7 @@
   </svg>
 
   <header class="bar">
-    <button class="brand" id="home" type="button">The Hoppinator</button>
+    <div class="names"><button class="brand" id="home" type="button">The Hoppinator</button><a class="by" href="https://dualeights.com/soccer/" data-from="header">A Dual Eights game</a></div>
     <nav>
       <button class="plain" id="open-how" type="button">How to play</button>
       <button class="plain" id="open-album" type="button">Your album</button>
@@ -163,7 +169,7 @@
 
 <footer class="ground">
   <div class="boards" aria-hidden="true"><span>Premier League</span><span>La Liga</span><span>Serie A</span><span>Bundesliga</span><span>Ligue 1</span></div>
-  <div class="pitch"><p>An unofficial fan game. The name and the cartoon are a tribute to Matthew Hoppe, who isn’t involved and hasn’t endorsed it. Nor has any league or club. Player data: <a href="https://github.com/dcaribou/transfermarkt-datasets">transfermarkt-datasets</a> to 2025–26, and <a href="https://www.kaggle.com/datasets/hubertsidorowicz/football-players-stats-2026-2027">Hubert Sidorowicz</a> (from FBref) for this season to mid-December 2026.</p></div>
+  <div class="pitch"><p><b>A <a href="https://dualeights.com/soccer/" data-from="footer">Dual Eights</a> game.</b> It’s unofficial. The name and the cartoon are a tribute to Matthew Hoppe, who isn’t involved and hasn’t endorsed it. Nor has any league or club. Player data: <a href="https://github.com/dcaribou/transfermarkt-datasets">transfermarkt-datasets</a> to 2025–26, and <a href="https://www.kaggle.com/datasets/hubertsidorowicz/football-players-stats-2026-2027">Hubert Sidorowicz</a> (from FBref) for this season to mid-December 2026. We count games and clicks with Google Analytics.</p></div>
 </footer>
 
 <dialog id="how" aria-labelledby="how-title">
@@ -186,8 +192,9 @@
 <dialog id="answers" aria-labelledby="answers-title"><h2 id="answers-title" tabindex="-1" autofocus>Your answers</h2><p class="copy">Change any you got wrong and I’ll rethink.</p><div id="answers-body"></div><form method="dialog"><button class="main">Back to the game</button></form></dialog>
 
 <noscript>The Hoppinator needs JavaScript to run.</noscript>
-<script src="data.js?v=2"></script>
-<script src="engine.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="data.js?v=3"></script>
+<script src="engine.js?v=3"></script>
+<script src="desk.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

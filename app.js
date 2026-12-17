@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const $ = id => document.getElementById(id);
-  const card = $("card"), genie = $("genie");
+  const card = $("card"), genie = $("genie"), DESK = window.HOPP_DESK;
   const ANSWERS = [["yes", "Yes"], ["no", "No"], ["probably", "Probably"], ["unsure", "Don’t know"], ["probablynot", "Probably not"]];
   const SAID = { yes: "yes", no: "no", probably: "probably", probablynot: "probably not" };
   const NAMESAKE = 678194;                                  // Matthew Hoppe
@@ -39,6 +39,16 @@
     n.append(...kids);
     return n;
   }
+  /** Count games and clicks with the site's own Google Analytics. Only on the live site, so testing and offline play stay out of it. */
+  const counting = location.hostname === "dualeights.com" && !navigator.globalPrivacyControl;
+  if (counting) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    window.gtag("config", DESK.analytics);
+    document.head.append(el("script", { async: true, src: "https://www.googletagmanager.com/gtag/js?id=" + DESK.analytics }));
+  }
+  const track = (what, detail) => { if (counting) window.gtag("event", "hoppinator_" + what, detail || {}); };
   const football = () => svg("svg", { viewBox: "0 0 40 40", class: "ball" }, svg("use", { href: "#ball" }));
   /** A fast double-click must not press whatever lands under the pointer on the next screen. */
   const button = (cls, text, on, more) => el("button", { type: "button", class: cls, on: e => { if (!e.isTrusted || performance.now() - shownAt > 250) on(e); }, ...more }, text);
@@ -253,6 +263,7 @@
     ballAt = 0;
     scored = false;
     sheet = [];
+    track("start");
     step();
     move("hop");
     scrollTo(0, 0);
@@ -361,6 +372,7 @@
     const before = saved();
     resume = null;
     record({ id: p.id, name: p.name, result, questions: owned ? owned.at : game.log.length, guesses: game.wrong.length + (named ? 1 : 0) });
+    track("finish", { result, questions: owned ? owned.at : game.log.length, player: p.name });
     scoreboard(result === "read" ? "him" : result === "golazo" ? "you" : "");
     const goals = tally(saved(), "golazo").length;
     const ruling = result === "golazo" ? (off ? `Goal given. ${off === 1 ? "One answer was" : "Two answers were"} off, but I’ll allow it.` : "Goal given. Every answer matches my files.")
@@ -381,12 +393,13 @@
       el("p", { class: "lead near" }, line),
       s.ruling,
       profile(p),
-      el("div", { class: "row" }, button("main", "Play again", start), result === "disallowed" ? null : shareButton(read ? `The Hoppinator read my mind in ${qs} questions.` : BRAG)));
+      el("div", { class: "row" }, button("main", "Play again", start), result === "disallowed" ? null : share(result, read ? `The Hoppinator read my mind in ${qs} questions. I was thinking of ${p.name}. Can you beat him?` : brag(p))),
+      readNext(p));
     focusHeading();
     move("hop");
     if (result !== "disallowed") confetti(mainClub(p));
   }
-  const BRAG = `Golazo! ${FULL} questions and one last shot, and the Hoppinator still couldn’t name my player.`;
+  const brag = p => `Golazo! I beat the Hoppinator with ${p.name}. ${FULL} questions, one last shot, and he still couldn’t get there. Who can you beat him with?`;
   function confetti(club) {
     if (calm.matches || !card.animate) return;
     const box = el("div", { class: "confetti", "aria-hidden": "true" }), colours = [club[3], club[4], "#ffc83d", "#ff7433", "#5fd0b0"];
@@ -451,20 +464,35 @@
         const proof = evidence(files.Q[q], p), v = files.matrix[q * files.N + i] >= 75 ? "yes" : "no";
         return el("li", {}, el("b", {}, files.Q[q].t), el("span", {}, `You said ${SAID[a]}. My files say ${v}${proof ? `: ${proof}` : ""}.`));
       })) : null,
-      el("div", { class: "row" }, button("main", "Play again", start), result === "golazo" ? shareButton(BRAG) : null));
+      el("div", { class: "row" }, button("main", "Play again", start), result === "golazo" ? share(result, brag(p)) : null),
+      readNext(p));
     focusHeading();
     if (result === "golazo") { move("hop"); confetti(mainClub(p)); }
   }
-  function shareButton(text) {
-    if (location.protocol.startsWith("http")) text += ` Can you do better? ${location.origin}${location.pathname}`;
-    const b = button("soft", "Copy result", async () => {
-      try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { b.replaceWith(el("input", { class: "field tight", readonly: true, value: text, "aria-label": "Result to copy" })); }
+  /** Post it, or copy it. */
+  function share(result, text) {
+    const signed = text + "\n\nA Dual Eights game:", all = `${signed} ${DESK.game}`;
+    const copy = button("soft", "Copy result", async () => {
+      track("share", { method: "copy", result });
+      try { await navigator.clipboard.writeText(all); copy.textContent = "Copied"; } catch { copy.replaceWith(el("textarea", { class: "field tight", readonly: true, rows: 4, "aria-label": "Result to copy" }, all)); }
     });
-    return b;
+    return [el("a", { class: "soft", target: "_blank", rel: "noopener", on: () => track("share", { method: "x", result }),
+      href: `https://x.com/intent/post?text=${encodeURIComponent(signed)}&url=${encodeURIComponent(DESK.game)}` }, "Post on X"), copy];
+  }
+  /** One good read that fits the player, from the people behind the game. */
+  function readNext(p) {
+    const r = DESK.pick(p), from = { player: p.name };
+    return el("aside", { class: "desk", "aria-label": "From Dual Eights" },
+      svg("svg", { viewBox: "0 0 40 40", class: "de", "aria-hidden": "true" }, svg("use", { href: "#de" })),
+      el("div", {},
+        el("p", {}, `Dual Eights: ${r.desk}`),
+        el("a", { class: "read", href: r.url, on: () => track("click", { target: r.id, ...from }) }, r.text),
+        el("a", { class: "more", href: DESK.newsletter, on: () => track("click", { target: "newsletter", ...from }) }, "Get new articles by email")));
   }
 
   /* ---------- wiring ---------- */
   $("home").addEventListener("click", home);
+  for (const a of document.querySelectorAll("a[data-from]")) a.addEventListener("click", () => track("click", { target: a.dataset.from }));
   $("open-how").addEventListener("click", () => $("how").showModal());
   for (const id of ["open-album", "score"]) $(id).addEventListener("click", openAlbum);
   $("answers").addEventListener("close", () => { if (edited && view === "ask") step(); edited = false; });
